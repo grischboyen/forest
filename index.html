@@ -3,1108 +3,987 @@
 <html lang="sv">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Misty Forest - Survival</title>
-
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+*{box-sizing:border-box}
+body{margin:0;background:#101b16;color:white;font-family:Georgia,serif;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh;background:#29432d}
+.panel{
+ position:fixed;background:rgba(9,18,12,.91);
+ border:1px solid #718b6c;border-radius:10px;
+ padding:12px;z-index:5;font-size:14px
 }
-
-body {
-    background: #101b16;
-    color: white;
-    font-family: Georgia, serif;
-    overflow: hidden;
+#hud{top:10px;left:10px;width:195px}
+#inv{top:10px;right:10px;width:190px;line-height:1.8}
+h3{margin:0 0 9px;color:#c0dba5}
+.bar{height:10px;background:#333;border-radius:10px;margin:5px 0 10px;overflow:hidden}
+.fill{height:100%;width:100%;background:#c94d48}
+#energyFill{background:#d9bd52}
+button{
+ background:#405c3e;color:white;border:1px solid #a4bb8e;
+ border-radius:7px;padding:10px;cursor:pointer;font-family:Georgia;
+ margin:3px;font-size:13px
 }
-
-#game {
-    display: block;
-    width: 100vw;
-    height: 100vh;
-    background: #263d2c;
-    cursor: crosshair;
+button:hover{background:#658253}
+#actions{
+ position:fixed;bottom:15px;left:50%;transform:translateX(-50%);
+ display:flex;flex-wrap:wrap;justify-content:center;width:95%;z-index:6
 }
-
-#hud {
-    position: fixed;
-    top: 15px;
-    left: 15px;
-    width: 220px;
-    padding: 15px;
-    background: rgba(8, 17, 12, 0.85);
-    border: 1px solid #718b6c;
-    border-radius: 10px;
-    z-index: 5;
+#help{position:fixed;bottom:10px;left:10px;font-size:12px;
+ background:#101a15d9;padding:10px;border-radius:8px;z-index:4}
+#message{
+ display:none;position:fixed;top:50%;left:50%;
+ transform:translate(-50%,-50%);width:min(360px,90vw);
+ background:#101b16f5;border:1px solid #9db58b;
+ padding:22px;border-radius:12px;text-align:center;z-index:20
 }
-
-#hud h2 {
-    color: #b6d69d;
-    margin-bottom: 10px;
-    font-size: 19px;
+#message h2{color:#c3dfa8}
+#craft{
+ display:none;position:fixed;top:50%;left:50%;
+ transform:translate(-50%,-50%);width:min(380px,92vw);
+ background:#14251a;border:2px solid #8da77b;
+ border-radius:12px;padding:20px;z-index:15;text-align:center
 }
-
-.stat {
-    margin: 8px 0;
-    font-size: 14px;
+#craft p{line-height:1.6}
+#closeCraft{margin-top:10px}
+#location{
+ position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+ font-size:25px;color:#d9e8ca;pointer-events:none;
+ text-shadow:0 2px 8px black;z-index:3
 }
-
-.bar {
-    height: 10px;
-    background: #333;
-    border-radius: 5px;
-    overflow: hidden;
-    margin-top: 4px;
-}
-
-.fill {
-    height: 100%;
-    transition: width 0.2s;
-}
-
-#healthFill { background: #c94d48; }
-#staminaFill { background: #d3b84e; }
-
-#inventory {
-    position: fixed;
-    top: 15px;
-    right: 15px;
-    width: 190px;
-    padding: 15px;
-    background: rgba(8,17,12,0.85);
-    border: 1px solid #718b6c;
-    border-radius: 10px;
-    z-index: 5;
-    font-size: 14px;
-    line-height: 1.8;
-}
-
-#inventory h3 {
-    color: #b6d69d;
-    margin-bottom: 8px;
-}
-
-#bottom {
-    position: fixed;
-    bottom: 15px;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    gap: 8px;
-    z-index: 5;
-}
-
-button {
-    background: #344c35;
-    color: white;
-    border: 1px solid #a1b68a;
-    padding: 11px 15px;
-    border-radius: 7px;
-    cursor: pointer;
-    font-family: Georgia, serif;
-    font-size: 14px;
-}
-
-button:hover {
-    background: #58784c;
-}
-
-#message {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background: rgba(7,15,10,0.94);
-    border: 1px solid #9eb88b;
-    border-radius: 12px;
-    padding: 25px;
-    width: min(390px, 90vw);
-    text-align: center;
-    display: none;
-    z-index: 20;
-}
-
-#message h2 {
-    color: #b9d69f;
-    margin-bottom: 12px;
-}
-
-#message p {
-    line-height: 1.6;
-    margin-bottom: 15px;
-}
-
-#help {
-    position: fixed;
-    bottom: 15px;
-    left: 15px;
-    background: rgba(5,15,9,0.8);
-    padding: 12px;
-    border-radius: 8px;
-    font-size: 12px;
-    line-height: 1.7;
-}
-
-#night {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    background: rgba(4,8,24,0);
-    z-index: 2;
-}
-
-@media(max-width:600px) {
-    #inventory {
-        top: auto;
-        bottom: 100px;
-        right: 10px;
-        width: 145px;
-        font-size: 12px;
-    }
-
-    #hud {
-        width: 165px;
-        left: 8px;
-        top: 8px;
-    }
-
-    #help {
-        display: none;
-    }
-
-    button {
-        padding: 9px;
-        font-size: 12px;
-    }
+@media(max-width:600px){
+ #hud{width:155px;font-size:11px}
+ #inv{width:150px;font-size:11px}
+ #help{display:none}
+ button{padding:9px;font-size:11px}
 }
 </style>
 </head>
-
 <body>
 
 <canvas id="game"></canvas>
 
-<div id="hud">
-    <h2>🌲 MISTY FOREST</h2>
-
-    <div class="stat">
-        ❤️ Hälsa
-        <div class="bar">
-            <div class="fill" id="healthFill" style="width:100%"></div>
-        </div>
-    </div>
-
-    <div class="stat">
-        ⚡ Energi
-        <div class="bar">
-            <div class="fill" id="staminaFill" style="width:100%"></div>
-        </div>
-    </div>
-
-    <div class="stat">📅 Dag: <span id="day">1</span></div>
-    <div class="stat">🕒 <span id="clock">08:00</span></div>
-    <div class="stat">🌡️ Väder: Dimma</div>
+<div id="hud" class="panel">
+<h3>🌲 MISTY FOREST</h3>
+❤️ Hälsa
+<div class="bar"><div class="fill" id="healthFill"></div></div>
+⚡ Energi
+<div class="bar"><div class="fill" id="energyFill"></div></div>
+📅 Dag: <span id="day">1</span><br>
+🕒 <span id="clock">08:00</span><br>
+📍 <span id="place">Skogen</span>
 </div>
 
-<div id="inventory">
-    <h3>🎒 INVENTARIUM</h3>
-    <div>🪵 Trä: <span id="wood">0</span></div>
-    <div>🌿 Fiber: <span id="fiber">0</span></div>
-    <div>🪨 Sten: <span id="stone">0</span></div>
-    <div>✨ Magiska skott: <span id="arrows">0</span></div>
-    <div>🔪 Kniv: Ja</div>
-    <div>🏹 Pilbåge: <span id="bow">Nej</span></div>
-</div>
-
-<div id="bottom">
-    <button onclick="collect()">🪵 Samla</button>
-    <button onclick="craftBow()">🏹 Skapa båge</button>
-    <button onclick="rest()">🛏️ Vila</button>
-    <button onclick="toggleMap()">🗺️ Karta</button>
+<div id="inv" class="panel">
+<h3>🎒 INVENTARIUM</h3>
+🔪 Kniv: Ja<br>
+🏹 Pilbåge: <span id="bow">Nej</span><br>
+⛏️ Hacka: <span id="pick">Nej</span><br>
+🪵 Trä: <span id="wood">0</span><br>
+🪨 Sten: <span id="stone">0</span><br>
+🪶 Fjädrar: <span id="feather">0</span><br>
+🏹 Pilar: <span id="arrows">0</span><br>
+🍖 Mat: <span id="food">0</span>
 </div>
 
 <div id="help">
-    WASD / PILAR = Gå<br>
-    MUSEN = Sikta<br>
-    KLICKA = Magiskt skott<br>
-    E = Samla resurser<br>
-    C = Skapa pilbåge<br>
-    H = Hjälp
+WASD / PILAR = Gå<br>
+E = Använd / samla<br>
+MUS = Sikta<br>
+KLICKA = Skjut<br>
+SHIFT = Spring
 </div>
 
-<div id="night"></div>
+<div id="actions">
+<button onclick="interact()">E – Använd</button>
+<button onclick="openCraft()">🔨 Arbetsbänk</button>
+<button onclick="eat()">🍖 Ät mat</button>
+<button onclick="rest()">🛏️ Sov</button>
+</div>
 
 <div id="message">
-    <h2 id="messageTitle">MISTY FOREST</h2>
-    <p id="messageText"></p>
-    <button onclick="closeMessage()">Fortsätt</button>
+<h2 id="msgTitle"></h2>
+<p id="msgText"></p>
+<button onclick="closeMessage()">Fortsätt</button>
+</div>
+
+<div id="craft">
+<h2>🔨 ARBETSBÄNK</h2>
+<p>Här kan du tillverka utrustning till ditt överlevnadsläger.</p>
+<hr>
+<p>🏹 <b>Pilbåge</b><br>5 trä + 3 fjädrar</p>
+<button onclick="craftBow()">Skapa pilbåge</button>
+<hr>
+<p>⛏️ <b>Hacka</b><br>5 trä + 3 sten</p>
+<button onclick="craftPick()">Skapa hacka</button>
+<hr>
+<p>🏹 <b>5 pilar</b><br>2 trä + 2 fjädrar</p>
+<button onclick="craftArrows()">Skapa pilar</button>
+<br>
+<button id="closeCraft" onclick="closeCraft()">Stäng</button>
 </div>
 
 <script>
-const canvas = document.getElementById("game");
-const ctx = canvas.getContext("2d");
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
 
-function resize() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+function resize(){
+ canvas.width=innerWidth;
+ canvas.height=innerHeight;
 }
 resize();
-window.addEventListener("resize", resize);
+window.addEventListener("resize",resize);
 
-// ============================
-// SPELARINFO
-// ============================
-
-const player = {
-    x: 0,
-    y: 0,
-    speed: 3,
-    health: 100,
-    stamina: 100,
-    hasBow: false,
-    arrows: 0,
-    knife: true
+const world={w:3000,h:3000};
+const player={
+ x:1500,y:1500,r:12,
+ health:100,energy:100,
+ knife:true,bow:false,pick:false,
+ arrows:0
 };
 
-let inventory = {
-    wood: 0,
-    fiber: 0,
-    stone: 0
+const items={
+ wood:0,stone:0,feather:0,food:0
 };
 
-let keys = {};
-let mouse = { x: 0, y: 0 };
-let camera = { x: 0, y: 0 };
+const cabin={x:1500,y:1500};
+const workbench={x:1630,y:1510};
 
-let day = 1;
-let time = 8 * 60;
-let gameTime = 0;
-let mapOpen = false;
-let projectiles = [];
-let particles = [];
+let inside=false;
+let day=1;
+let minutes=480;
+let tick=0;
+let keys={};
+let mouse={x:0,y:0};
+let camera={x:0,y:0};
+let projectiles=[];
+let drops=[];
+let particles=[];
+let messageOpen=false;
 
-// ============================
-// VÄRLD
-// ============================
+const trees=[];
+const rocks=[];
+const bushes=[];
+const animals=[];
 
-const world = {
-    width: 3200,
-    height: 3200
+const animalTypes={
+ wolf:{emoji:"🐺",health:70,speed:1.3},
+ bear:{emoji:"🐻",health:180,speed:.6},
+ reindeer:{emoji:"🦌",health:90,speed:1},
+ hare:{emoji:"🐇",health:30,speed:1.8},
+ bird:{emoji:"🐦",health:15,speed:2.2}
 };
 
-const cabin = {
-    x: 1600,
-    y: 1600,
-    width: 150,
-    height: 120
-};
+function rand(a,b){return Math.random()*(b-a)+a}
 
-const trees = [];
-const rocks = [];
-const bushes = [];
-const animals = [];
-
-function random(min,max) {
-    return Math.random() * (max-min) + min;
+function dist(a,b){
+ return Math.hypot(a.x-b.x,a.y-b.y);
 }
 
-function distance(a,b) {
-    return Math.hypot(a.x-b.x,a.y-b.y);
+// Världen skapas
+for(let i=0;i<280;i++){
+ let x=rand(50,world.w-50);
+ let y=rand(50,world.h-50);
+
+ if(Math.hypot(x-cabin.x,y-cabin.y)<230)continue;
+
+ trees.push({x,y,r:27,hp:3,max:3});
 }
 
-// Skapa träd
-for(let i=0;i<350;i++) {
-    let x = random(50,world.width-50);
-    let y = random(50,world.height-50);
-
-    if(Math.abs(x-cabin.x)<150 &&
-       Math.abs(y-cabin.y)<130) continue;
-
-    trees.push({
-        x,y,
-        size: random(25,55),
-        shade: random(0,3)
-    });
+for(let i=0;i<100;i++){
+ rocks.push({
+ x:rand(60,world.w-60),
+ y:rand(60,world.h-60),
+ r:rand(14,24),
+ hp:3
+ });
 }
 
-// Skapa stenar
-for(let i=0;i<90;i++) {
-    rocks.push({
-        x: random(100,world.width-100),
-        y: random(100,world.height-100),
-        size: random(12,25)
-    });
+for(let i=0;i<120;i++){
+ bushes.push({
+ x:rand(50,world.w-50),
+ y:rand(50,world.h-50)
+ });
 }
 
-// Skapa buskar
-for(let i=0;i<140;i++) {
-    bushes.push({
-        x: random(50,world.width-50),
-        y: random(50,world.height-50),
-        size: random(10,25)
-    });
+function spawnAnimal(type){
+ let d=animalTypes[type];
+ animals.push({
+ type,
+ x:rand(100,world.w-100),
+ y:rand(100,world.h-100),
+ hp:d.health,max:d.health,
+ speed:d.speed,
+ dir:rand(0,Math.PI*2),
+ alive:true,
+ flee:0
+ });
 }
 
-// ============================
-// DJUR
-// ============================
+for(let i=0;i<8;i++)spawnAnimal("wolf");
+for(let i=0;i<5;i++)spawnAnimal("bear");
+for(let i=0;i<12;i++)spawnAnimal("reindeer");
+for(let i=0;i<15;i++)spawnAnimal("hare");
+for(let i=0;i<18;i++)spawnAnimal("bird");
 
-const animalTypes = {
-    wolf: {
-        name: "Varg",
-        emoji: "🐺",
-        health: 70,
-        speed: 1.5,
-        color: "#a7a9a7",
-        hostile: true
-    },
-
-    bear: {
-        name: "Björnen",
-        emoji: "🐻",
-        health: 180,
-        speed: 0.7,
-        color: "#825536",
-        hostile: true
-    },
-
-    reindeer: {
-        name: "Ren",
-        emoji: "🦌",
-        health: 90,
-        speed: 1.2,
-        color: "#bd9162",
-        hostile: false
-    },
-
-    hare: {
-        name: "Hare",
-        emoji: "🐇",
-        health: 30,
-        speed: 2.2,
-        color: "#ded6c6",
-        hostile: false
-    },
-
-    bird: {
-        name: "Fågel",
-        emoji: "🐦",
-        health: 15,
-        speed: 2.8,
-        color: "#8bb4ca",
-        hostile: false
-    }
-};
-
-function createAnimal(type) {
-    let data = animalTypes[type];
-
-    return {
-        type,
-        x: random(100,world.width-100),
-        y: random(100,world.height-100),
-        health: data.health,
-        maxHealth: data.health,
-        speed: data.speed,
-        alive: true,
-        direction: random(0,Math.PI*2),
-        timer: 0,
-        fleeing: false
-    };
-}
-
-for(let i=0;i<9;i++) animals.push(createAnimal("wolf"));
-for(let i=0;i<5;i++) animals.push(createAnimal("bear"));
-for(let i=0;i<14;i++) animals.push(createAnimal("reindeer"));
-for(let i=0;i<17;i++) animals.push(createAnimal("hare"));
-for(let i=0;i<20;i++) animals.push(createAnimal("bird"));
-
-// ============================
-// KONTROLLER
-// ============================
-
+// Kontroller
 window.addEventListener("keydown",e=>{
-    keys[e.key.toLowerCase()] = true;
-
-    if(e.key.toLowerCase()==="e") collect();
-    if(e.key.toLowerCase()==="c") craftBow();
-    if(e.key.toLowerCase()==="h") showHelp();
+ keys[e.key.toLowerCase()]=true;
+ if(e.key.toLowerCase()==="e")interact();
+ if(e.key==="Escape")closeCraft();
 });
 
 window.addEventListener("keyup",e=>{
-    keys[e.key.toLowerCase()] = false;
+ keys[e.key.toLowerCase()]=false;
 });
 
 canvas.addEventListener("mousemove",e=>{
-    mouse.x=e.clientX;
-    mouse.y=e.clientY;
+ mouse.x=e.clientX;
+ mouse.y=e.clientY;
 });
 
-canvas.addEventListener("click",()=>{
-    shoot();
-});
+canvas.addEventListener("click",shoot);
 
-// ============================
-// INSAMLING
-// ============================
+// Kollisionskontroll
+function blocked(x,y,r=player.r){
+ if(inside)return false;
 
-function collect() {
-    let found = false;
+ for(let t of trees){
+  if(Math.hypot(x-t.x,y-t.y)<r+t.r*.7)return true;
+ }
 
-    for(let tree of trees) {
-        if(Math.hypot(player.x-tree.x,player.y-tree.y)<95) {
-            inventory.wood += Math.floor(random(1,4));
-            found = true;
-            break;
-        }
-    }
+ for(let rock of rocks){
+  if(Math.hypot(x-rock.x,y-rock.y)<r+rock.r*.7)return true;
+ }
 
-    if(!found) {
-        for(let bush of bushes) {
-            if(Math.hypot(player.x-bush.x,player.y-bush.y)<70) {
-                inventory.fiber += Math.floor(random(1,4));
-                found = true;
-                break;
-            }
-        }
-    }
+ // Stugans ytterväggar
+ let cx=cabin.x,cy=cabin.y;
+ let nearX=Math.abs(x-cx);
+ let nearY=Math.abs(y-cy);
 
-    if(!found) {
-        for(let rock of rocks) {
-            if(Math.hypot(player.x-rock.x,player.y-rock.y)<70) {
-                inventory.stone++;
-                found = true;
-                break;
-            }
-        }
-    }
+ if(nearX<100 && nearY<75){
+  // Dörren sitter på husets södra sida
+  let atDoor=nearX<22 && y>cy+45 && y<cy+90;
+  if(!atDoor)return true;
+ }
 
-    if(found) {
-        updateInventory();
-        message("Resurs hittad!","Du har samlat material till ditt läger.");
-    } else {
-        message("Inget här","Gå närmare ett träd, en buske eller en sten.");
-    }
+ return false;
 }
 
-// ============================
-// SKAPA PILBÅGE
-// ============================
+function movePlayer(){
+ if(inside)return;
 
-function craftBow() {
-    if(player.hasBow) {
-        message("Du har redan en båge","Du kan använda den genom att klicka i skogen.");
-        return;
-    }
+ let dx=0,dy=0;
 
-    if(inventory.wood>=5 && inventory.fiber>=4) {
-        inventory.wood-=5;
-        inventory.fiber-=4;
+ if(keys.w||keys.arrowup)dy--;
+ if(keys.s||keys.arrowdown)dy++;
+ if(keys.a||keys.arrowleft)dx--;
+ if(keys.d||keys.arrowright)dx++;
 
-        player.hasBow=true;
-        player.arrows=10;
+ if(dx||dy){
+  let length=Math.hypot(dx,dy);
+  dx/=length;dy/=length;
 
-        updateInventory();
+  let speed=keys.shift?4.3:2.7;
 
-        message(
-            "🏹 MAGISK PILBÅGE SKAPAD!",
-            "Du har skapat en magisk båge! Du fick 10 ljusskott."
-        );
-    } else {
-        message(
-            "Du saknar material",
-            "Du behöver 5 trä och 4 fiber för att skapa din magiska båge."
-        );
-    }
+  if(keys.shift && player.energy>0){
+   player.energy-=.09;
+  }else{
+   speed=2.7;
+  }
+
+  if(!blocked(player.x+dx*speed,player.y)){
+   player.x+=dx*speed;
+  }
+
+  if(!blocked(player.x,player.y+dy*speed)){
+   player.y+=dy*speed;
+  }
+
+  player.energy=Math.max(0,player.energy-.015);
+ }else{
+  player.energy=Math.min(100,player.energy+.04);
+ }
+
+ player.x=Math.max(20,Math.min(world.w-20,player.x));
+ player.y=Math.max(20,Math.min(world.h-20,player.y));
 }
 
-// ============================
-// SKOTT
-// ============================
-
-function shoot() {
-    if(!player.hasBow) {
-        message("Ingen pilbåge","Du måste först skapa en pilbåge.");
-        return;
-    }
-
-    if(player.arrows<=0) {
-        message("Slut på skott","Samla fler resurser för att fylla på dina magiska skott.");
-        return;
-    }
-
-    player.arrows--;
-
-    let angle = Math.atan2(
-        mouse.y-canvas.height/2,
-        mouse.x-canvas.width/2
-    );
-
-    projectiles.push({
-        x:player.x,
-        y:player.y,
-        vx:Math.cos(angle)*12,
-        vy:Math.sin(angle)*12,
-        life:70
-    });
-
-    updateInventory();
+// Meddelanden
+function message(title,text){
+ document.getElementById("msgTitle").textContent=title;
+ document.getElementById("msgText").textContent=text;
+ document.getElementById("message").style.display="block";
+ messageOpen=true;
 }
 
-// ============================
-// TRÄFFAR
-// ============================
-
-function updateProjectiles() {
-    for(let i=projectiles.length-1;i>=0;i--) {
-        let p=projectiles[i];
-
-        p.x+=p.vx;
-        p.y+=p.vy;
-        p.life--;
-
-        let hit=false;
-
-        for(let animal of animals) {
-            if(!animal.alive) continue;
-
-            if(Math.hypot(p.x-animal.x,p.y-animal.y)<25) {
-                animal.health-=25;
-                animal.fleeing=true;
-                animal.timer=180;
-                hit=true;
-
-                for(let j=0;j<7;j++) {
-                    particles.push({
-                        x:animal.x,
-                        y:animal.y,
-                        life:30,
-                        vx:random(-2,2),
-                        vy:random(-2,2)
-                    });
-                }
-
-                if(animal.health<=0) {
-                    animal.health=0;
-                    animal.alive=false;
-                }
-
-                break;
-            }
-        }
-
-        if(hit || p.life<=0) {
-            projectiles.splice(i,1);
-        }
-    }
+function closeMessage(){
+ document.getElementById("message").style.display="none";
+ messageOpen=false;
 }
 
-// ============================
-// DJURENS RÖRELSER
-// ============================
-
-function updateAnimals() {
-    for(let animal of animals) {
-        if(!animal.alive) continue;
-
-        animal.timer--;
-
-        let d=distance(player,animal);
-
-        if(animal.type==="wolf" && d<280) {
-            animal.fleeing=false;
-            animal.direction=Math.atan2(
-                player.y-animal.y,
-                player.x-animal.x
-            );
-        }
-
-        if(animal.type==="bear" && d<170) {
-            animal.fleeing=false;
-            animal.direction=Math.atan2(
-                player.y-animal.y,
-                player.x-animal.x
-            );
-        }
-
-        if(animal.fleeing) {
-            let away=Math.atan2(
-                animal.y-player.y,
-                animal.x-player.x
-            );
-
-            animal.x+=Math.cos(away)*animal.speed*2;
-            animal.y+=Math.sin(away)*animal.speed*2;
-
-            if(animal.timer<=0) animal.fleeing=false;
-        } else {
-            if(Math.random()<0.015) {
-                animal.direction=random(0,Math.PI*2);
-            }
-
-            animal.x+=Math.cos(animal.direction)*animal.speed;
-            animal.y+=Math.sin(animal.direction)*animal.speed;
-        }
-
-        animal.x=Math.max(20,Math.min(world.width-20,animal.x));
-        animal.y=Math.max(20,Math.min(world.height-20,animal.y));
-
-        if(animal.type==="wolf" && d<35) {
-            player.health-=0.08;
-        }
-
-        if(animal.type==="bear" && d<45) {
-            player.health-=0.15;
-        }
-    }
+function updateInventory(){
+ for(let key in items){
+  document.getElementById(key).textContent=items[key];
+ }
+ document.getElementById("bow").textContent=player.bow?"Ja":"Nej";
+ document.getElementById("pick").textContent=player.pick?"Ja":"Nej";
+ document.getElementById("arrows").textContent=player.arrows;
 }
 
-// ============================
-// SPELARENS RÖRELSE
-// ============================
-
-function updatePlayer() {
-    let dx=0;
-    let dy=0;
-
-    if(keys["w"] || keys["arrowup"]) dy--;
-    if(keys["s"] || keys["arrowdown"]) dy++;
-    if(keys["a"] || keys["arrowleft"]) dx--;
-    if(keys["d"] || keys["arrowright"]) dx++;
-
-    if(dx!==0 || dy!==0) {
-        let len=Math.hypot(dx,dy);
-        dx/=len;
-        dy/=len;
-
-        player.x+=dx*player.speed;
-        player.y+=dy*player.speed;
-
-        player.stamina=Math.max(0,player.stamina-0.04);
-    } else {
-        player.stamina=Math.min(100,player.stamina+0.12);
-    }
-
-    player.x=Math.max(20,Math.min(world.width-20,player.x));
-    player.y=Math.max(20,Math.min(world.height-20,player.y));
-
-    camera.x=player.x-canvas.width/2;
-    camera.y=player.y-canvas.height/2;
+function updateHUD(){
+ document.getElementById("healthFill").style.width=player.health+"%";
+ document.getElementById("energyFill").style.width=player.energy+"%";
+ document.getElementById("day").textContent=day;
+ document.getElementById("place").textContent=inside?"I stugan":"Skogen";
 }
 
-// ============================
-// RITA SKOGEN
-// ============================
+// Närmaste objekt
+function nearest(list,maxDistance){
+ let found=null;
+ let best=maxDistance;
 
-function drawGround() {
-    ctx.fillStyle="#344e35";
-    ctx.fillRect(0,0,world.width,world.height);
-
-    // Små gräsdetaljer
-    for(let i=0;i<300;i++) {
-        let x=(i*127)%world.width;
-        let y=(i*231)%world.height;
-
-        ctx.fillStyle="#456044";
-        ctx.fillRect(x,y,3,7);
-    }
+ for(let obj of list){
+  let d=dist(player,obj);
+  if(d<best){
+   best=d;
+   found=obj;
+  }
+ }
+ return found;
 }
 
-function drawTrees() {
-    for(let t of trees) {
-        ctx.fillStyle="#493827";
-        ctx.fillRect(t.x-5,t.y,10,t.size);
+// Använd kniv, hacka, dörr, mat och resurser
+function interact(){
+ if(inside){
+  inside=false;
+  player.x=cabin.x;
+  player.y=cabin.y+100;
+  return;
+ }
 
-        ctx.fillStyle=
-            t.shade<1 ? "#183d26" :
-            t.shade<2 ? "#24502d" : "#315c37";
+ // Dörr
+ if(Math.hypot(player.x-cabin.x,player.y-(cabin.y+60))<100){
+  inside=true;
+  message("🏡 Välkommen hem","Du är nu inne i din stuga. Djuren kan inte nå dig här. Vila och planera nästa dag!");
+  return;
+ }
 
-        ctx.beginPath();
-        ctx.arc(t.x,t.y-10,t.size,0,Math.PI*2);
-        ctx.fill();
+ // Arbetsbänk
+ if(dist(player,workbench)<85){
+  openCraft();
+  return;
+ }
 
-        ctx.beginPath();
-        ctx.arc(t.x-12,t.y+3,t.size*0.7,0,Math.PI*2);
-        ctx.fill();
+ // Träd
+ let tree=nearest(trees,65);
+ if(tree){
+  if(!player.knife){
+   message("Du saknar kniv","Du behöver en kniv för att samla trä.");
+   return;
+  }
 
-        ctx.beginPath();
-        ctx.arc(t.x+12,t.y+3,t.size*0.7,0,Math.PI*2);
-        ctx.fill();
-    }
+  tree.hp--;
+  particles.push({x:tree.x,y:tree.y,life:30});
+
+  if(tree.hp<=0){
+   items.wood+=5;
+   trees.splice(trees.indexOf(tree),1);
+   message("🌳 Trä samlat!","Du har samlat 5 trä från trädet.");
+  }else{
+   message("🪓 Trädet bearbetas","Trädets hållbarhet: "+tree.hp+"/"+tree.max);
+  }
+
+  updateInventory();
+  return;
+ }
+
+ // Sten
+ let rock=nearest(rocks,65);
+ if(rock){
+  if(!player.pick){
+   message("⛏️ Du behöver en hacka","Du måste tillverka en hacka vid arbetsbänken för att kunna samla sten.");
+   return;
+  }
+
+  rock.hp--;
+
+  if(rock.hp<=0){
+   items.stone+=4;
+   rocks.splice(rocks.indexOf(rock),1);
+   message("🪨 Sten samlad!","Du fick 4 sten.");
+  }else{
+   message("Stenblock","Stenblockets hållbarhet: "+rock.hp+"/3");
+  }
+
+  updateInventory();
+  return;
+ }
+
+ // Föremål på marken
+ let drop=nearest(drops,65);
+ if(drop){
+  if(drop.type==="food")items.food+=drop.amount;
+  if(drop.type==="feather")items.feather+=drop.amount;
+  if(drop.type==="wood")items.wood+=drop.amount;
+  drops.splice(drops.indexOf(drop),1);
+  updateInventory();
+  message("Du hittade något!","Föremålet har lagts i ditt inventarium.");
+  return;
+ }
+
+ message("Inget här","Gå närmare ett träd, en sten, arbetsbänken eller stugan.");
 }
 
-function drawBushes() {
-    for(let b of bushes) {
-        ctx.fillStyle="#426d3c";
-        ctx.beginPath();
-        ctx.arc(b.x,b.y,b.size,0,Math.PI*2);
-        ctx.fill();
-
-        ctx.fillStyle="#64854b";
-        ctx.beginPath();
-        ctx.arc(b.x-5,b.y-5,b.size/2,0,Math.PI*2);
-        ctx.fill();
-    }
+// Arbetsbänk
+function openCraft(){
+ if(inside || dist(player,workbench)<100){
+  document.getElementById("craft").style.display="block";
+ }else{
+  message("Arbetsbänken","Du måste gå till arbetsbänken utanför din stuga.");
+ }
 }
 
-function drawRocks() {
-    for(let r of rocks) {
-        ctx.fillStyle="#858b80";
-        ctx.beginPath();
-        ctx.ellipse(r.x,r.y,r.size,r.size*0.7,0,0,Math.PI*2);
-        ctx.fill();
-    }
+function closeCraft(){
+ document.getElementById("craft").style.display="none";
 }
 
-// ============================
-// STUGA
-// ============================
+function craftBow(){
+ if(player.bow){
+  message("Du har redan en båge","Du kan redan använda din pilbåge.");
+  return;
+ }
 
-function drawCabin() {
-    let x=cabin.x;
-    let y=cabin.y;
-
-    // Skugga
-    ctx.fillStyle="rgba(0,0,0,0.3)";
-    ctx.fillRect(x-80,y-50,170,135);
-
-    // Vägg
-    ctx.fillStyle="#815536";
-    ctx.fillRect(x-75,y-65,150,110);
-
-    // Tak
-    ctx.fillStyle="#493124";
-    ctx.beginPath();
-    ctx.moveTo(x-95,y-65);
-    ctx.lineTo(x,y-145);
-    ctx.lineTo(x+95,y-65);
-    ctx.closePath();
-    ctx.fill();
-
-    // Dörr
-    ctx.fillStyle="#37261d";
-    ctx.fillRect(x-20,y-5,40,60);
-
-    // Fönster
-    ctx.fillStyle="#e9b65e";
-    ctx.fillRect(x-60,y-40,25,25);
-    ctx.fillRect(x+35,y-40,25,25);
-
-    // Skorsten
-    ctx.fillStyle="#51463c";
-    ctx.fillRect(x+35,y-135,18,55);
-
-    ctx.fillStyle="#e7d6a5";
-    ctx.font="15px Georgia";
-    ctx.fillText("MITT HEM",x-34,y+75);
+ if(items.wood>=5 && items.feather>=3){
+  items.wood-=5;
+  items.feather-=3;
+  player.bow=true;
+  player.arrows+=5;
+  updateInventory();
+  message("🏹 Pilbåge skapad!","Du har tillverkat en pilbåge och fått 5 pilar.");
+ }else{
+  message("Material saknas","Du behöver 5 trä och 3 fjädrar.");
+ }
 }
 
-// ============================
-// DJUR
-// ============================
+function craftPick(){
+ if(player.pick){
+  message("Du har redan en hacka","Din hacka är redo att användas.");
+  return;
+ }
 
-function drawAnimals() {
-    for(let a of animals) {
-        if(!a.alive) continue;
-
-        let data=animalTypes[a.type];
-
-        ctx.font="29px Arial";
-        ctx.textAlign="center";
-        ctx.fillText(data.emoji,a.x,a.y);
-
-        // Hälsomätare
-        if(a.health<a.maxHealth) {
-            let width=35;
-
-            ctx.fillStyle="#333";
-            ctx.fillRect(a.x-width/2,a.y-35,width,5);
-
-            ctx.fillStyle="#c94d48";
-            ctx.fillRect(
-                a.x-width/2,
-                a.y-35,
-                width*(a.health/a.maxHealth),
-                5
-            );
-        }
-    }
+ if(items.wood>=5 && items.stone>=3){
+  items.wood-=5;
+  items.stone-=3;
+  player.pick=true;
+  updateInventory();
+  message("⛏️ Hacka skapad!","Nu kan du samla sten från stenblock.");
+ }else{
+  message("Material saknas","Du behöver 5 trä och 3 sten.");
+ }
 }
 
-// ============================
-// SPELARE
-// ============================
-
-function drawPlayer() {
-    ctx.textAlign="center";
-    ctx.font="32px Arial";
-    ctx.fillText("🧍",player.x,player.y+10);
-
-    // Liten skugga
-    ctx.fillStyle="rgba(0,0,0,0.25)";
-    ctx.beginPath();
-    ctx.ellipse(player.x,player.y+12,13,5,0,0,Math.PI*2);
-    ctx.fill();
+function craftArrows(){
+ if(items.wood>=2 && items.feather>=2){
+  items.wood-=2;
+  items.feather-=2;
+  player.arrows+=5;
+  updateInventory();
+  message("🏹 Pilar skapade!","Du har tillverkat 5 nya pilar.");
+ }else{
+  message("Material saknas","Du behöver 2 trä och 2 fjädrar.");
+ }
 }
 
-// ============================
-// SKOTT
-// ============================
+// Äta mat
+function eat(){
+ if(items.food<=0){
+  message("Ingen mat","Du behöver hitta mat i skogen först.");
+  return;
+ }
 
-function drawProjectiles() {
-    for(let p of projectiles) {
-        ctx.fillStyle="#f5e7a1";
-        ctx.beginPath();
-        ctx.arc(p.x,p.y,5,0,Math.PI*2);
-        ctx.fill();
+ if(player.energy>=100){
+  message("Du är redan pigg","Du behöver inte äta just nu.");
+  return;
+ }
 
-        ctx.shadowBlur=15;
-        ctx.shadowColor="#fff4b0";
-        ctx.fill();
-        ctx.shadowBlur=0;
-    }
+ items.food--;
+ player.energy=Math.min(100,player.energy+35);
+ updateInventory();
+ updateHUD();
+ message("🍖 Du åt mat","Du fick tillbaka 35 energi!");
 }
 
-// ============================
-// DIMMA
-// ============================
+// Vila
+function rest(){
+ if(!inside){
+  message("Du behöver vara hemma","Gå in i stugan för att sova.");
+  return;
+ }
 
-let fogOffset=0;
-
-function drawFog() {
-    fogOffset+=0.12;
-
-    for(let i=0;i<12;i++) {
-        let x=(i*250+fogOffset*8)% (canvas.width+300)-150;
-        let y=(i*117+Math.sin(fogOffset+i)*30)%canvas.height;
-
-        let gradient=ctx.createRadialGradient(
-            x,y,10,x,y,160
-        );
-
-        gradient.addColorStop(0,"rgba(220,230,220,0.10)");
-        gradient.addColorStop(1,"rgba(220,230,220,0)");
-
-        ctx.fillStyle=gradient;
-        ctx.beginPath();
-        ctx.arc(x,y,160,0,Math.PI*2);
-        ctx.fill();
-    }
+ player.health=100;
+ player.energy=100;
+ day++;
+ minutes=480;
+ updateHUD();
+ message("🌅 God morgon!","Du har sovit tryggt i din stuga. En ny dag börjar!");
 }
 
-// ============================
-// PARTICLAR
-// ============================
+// Pilbåge: magiska ljusskott
+function shoot(){
+ if(inside || messageOpen)return;
 
-function updateParticles() {
-    for(let i=particles.length-1;i>=0;i--) {
-        let p=particles[i];
+ if(!player.bow){
+  message("Ingen pilbåge","Tillverka en pilbåge vid arbetsbänken först.");
+  return;
+ }
 
-        p.x+=p.vx;
-        p.y+=p.vy;
-        p.life--;
+ if(player.arrows<=0){
+  message("Slut på pilar","Tillverka fler pilar vid arbetsbänken.");
+  return;
+ }
 
-        if(p.life<=0) particles.splice(i,1);
-    }
+ player.arrows--;
+
+ let angle=Math.atan2(
+  mouse.y-canvas.height/2,
+  mouse.x-canvas.width/2
+ );
+
+ projectiles.push({
+  x:player.x,y:player.y,
+  vx:Math.cos(angle)*10,
+  vy:Math.sin(angle)*10,
+  life:75
+ });
+
+ updateInventory();
 }
 
-function drawParticles() {
-    for(let p of particles) {
-        ctx.fillStyle="rgba(230,220,150,0.8)";
-        ctx.fillRect(p.x,p.y,4,4);
-    }
+function defeatAnimal(animal){
+ animal.alive=false;
+
+ // Djurens föremål
+ if(animal.type==="bird"){
+  drops.push({x:animal.x,y:animal.y,type:"feather",amount:2});
+ }else if(animal.type==="hare"){
+  drops.push({x:animal.x,y:animal.y,type:"food",amount:2});
+  if(Math.random()<.5)
+   drops.push({x:animal.x+20,y:animal.y,type:"feather",amount:1});
+ }else if(animal.type==="reindeer"){
+  drops.push({x:animal.x,y:animal.y,type:"food",amount:4});
+  drops.push({x:animal.x+20,y:animal.y,type:"feather",amount:1});
+ }else if(animal.type==="wolf"){
+  drops.push({x:animal.x,y:animal.y,type:"food",amount:3});
+  drops.push({x:animal.x+20,y:animal.y,type:"feather",amount:2});
+ }else{
+  drops.push({x:animal.x,y:animal.y,type:"food",amount:7});
+  drops.push({x:animal.x+20,y:animal.y,type:"feather",amount:2});
+ }
+
+ for(let i=0;i<10;i++){
+  particles.push({
+   x:animal.x,y:animal.y,
+   vx:rand(-2,2),vy:rand(-2,2),life:30
+  });
+ }
 }
 
-// ============================
-// TID OCH DAG/NATT
-// ============================
+function updateProjectiles(){
+ for(let i=projectiles.length-1;i>=0;i--){
+  let p=projectiles[i];
+  p.x+=p.vx;
+  p.y+=p.vy;
+  p.life--;
 
-function updateTime() {
-    gameTime++;
+  let hit=false;
 
-    if(gameTime%12===0) {
-        time++;
+  for(let a of animals){
+   if(!a.alive)continue;
 
-        if(time>=1440) {
-            time=0;
-            day++;
-        }
-    }
+   if(Math.hypot(p.x-a.x,p.y-a.y)<25){
+    a.hp-=25;
+    a.flee=180;
+    hit=true;
 
-    let hours=Math.floor(time/60);
-    let minutes=time%60;
+    if(a.hp<=0)defeatAnimal(a);
+    break;
+   }
+  }
 
-    document.getElementById("clock").textContent=
-        String(hours).padStart(2,"0")+":"+
-        String(minutes).padStart(2,"0");
-
-    document.getElementById("day").textContent=day;
-
-    let darkness=0;
-
-    if(hours>=19 || hours<6) {
-        darkness=0.48;
-    } else if(hours>=17) {
-        darkness=0.25;
-    } else if(hours<8) {
-        darkness=0.2;
-    }
-
-    document.getElementById("night").style.background=
-        `rgba(3,8,25,${darkness})`;
+  if(hit||p.life<=0)projectiles.splice(i,1);
+ }
 }
 
-// ============================
-// INVENTARIUM
-// ============================
+// Djur
+function updateAnimals(){
+ if(inside)return;
 
-function updateInventory() {
-    document.getElementById("wood").textContent=inventory.wood;
-    document.getElementById("fiber").textContent=inventory.fiber;
-    document.getElementById("stone").textContent=inventory.stone;
-    document.getElementById("arrows").textContent=player.arrows;
-    document.getElementById("bow").textContent=
-        player.hasBow ? "Ja" : "Nej";
+ for(let a of animals){
+  if(!a.alive)continue;
+
+  let d=dist(player,a);
+
+  if(a.type==="wolf" && d<220){
+   a.dir=Math.atan2(a.y-player.y,a.x-player.x);
+   a.flee=100;
+  }
+
+  if(a.type==="bear" && d<130){
+   a.dir=Math.atan2(a.y-player.y,a.x-player.x);
+   a.flee=100;
+  }
+
+  if(a.flee>0){
+   a.flee--;
+  }else if(Math.random()<.025){
+   a.dir=rand(0,Math.PI*2);
+  }
+
+  a.x+=Math.cos(a.dir)*a.speed;
+  a.y+=Math.sin(a.dir)*a.speed;
+
+  a.x=Math.max(30,Math.min(world.w-30,a.x));
+  a.y=Math.max(30,Math.min(world.h-30,a.y));
+
+  if(a.type==="wolf" && d<35)player.health-=.04;
+  if(a.type==="bear" && d<45)player.health-=.07;
+ }
 }
 
-// ============================
-// HUD
-// ============================
+function updateTime(){
+ tick++;
 
-function updateHUD() {
-    player.health=Math.max(0,Math.min(100,player.health));
+ if(tick%20===0){
+  minutes++;
+  if(minutes>=1440){
+   minutes=0;
+   day++;
+  }
+ }
 
-    document.getElementById("healthFill").style.width=
-        player.health+"%";
+ let h=Math.floor(minutes/60);
+ let m=minutes%60;
 
-    document.getElementById("staminaFill").style.width=
-        player.stamina+"%";
-
-    if(player.health<=0) {
-        message(
-            "Du behöver vila!",
-            "Din energi är slut. Börja om och fortsätt utforska skogen."
-        );
-        player.health=100;
-    }
+ document.getElementById("clock").textContent=
+  String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");
 }
 
-// ============================
-// VILA
-// ============================
+// Rita världen
+function drawGround(){
+ ctx.fillStyle="#38583b";
+ ctx.fillRect(0,0,world.w,world.h);
 
-function rest() {
-    if(Math.hypot(player.x-cabin.x,player.y-cabin.y)<170) {
-        player.health=100;
-        player.stamina=100;
-        time=8*60;
-        day++;
-
-        message(
-            "God morgon!",
-            "Du har vilat i din lilla stuga. En ny dag börjar i skogen."
-        );
-    } else {
-        message(
-            "Du är för långt hemifrån",
-            "Du måste gå tillbaka till din stuga för att vila."
-        );
-    }
+ for(let i=0;i<450;i++){
+  let x=(i*127)%world.w;
+  let y=(i*231)%world.h;
+  ctx.fillStyle="#456b43";
+  ctx.fillRect(x,y,3,7);
+ }
 }
 
-// ============================
-// MEDDELANDEN
-// ============================
+function drawTrees(){
+ for(let t of trees){
+  ctx.fillStyle="#60452e";
+  ctx.fillRect(t.x-7,t.y-3,14,35);
 
-function message(title,text) {
-    document.getElementById("messageTitle").textContent=title;
-    document.getElementById("messageText").textContent=text;
-    document.getElementById("message").style.display="block";
+  ctx.fillStyle="#183c25";
+  ctx.beginPath();
+  ctx.arc(t.x,t.y-15,t.r,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle="#285331";
+  ctx.beginPath();
+  ctx.arc(t.x-12,t.y,t.r*.7,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(t.x+12,t.y,t.r*.7,0,Math.PI*2);
+  ctx.fill();
+
+  if(t.hp<t.max){
+   ctx.fillStyle="#333";
+   ctx.fillRect(t.x-15,t.y-52,30,5);
+   ctx.fillStyle="#b6a36a";
+   ctx.fillRect(t.x-15,t.y-52,30*t.hp/t.max,5);
+  }
+ }
 }
 
-function closeMessage() {
-    document.getElementById("message").style.display="none";
+function drawRocks(){
+ for(let r of rocks){
+  ctx.fillStyle="#777f78";
+  ctx.beginPath();
+  ctx.ellipse(r.x,r.y,r.r,r.r*.7,0,0,Math.PI*2);
+  ctx.fill();
+ }
 }
 
-function showHelp() {
-    message(
-        "Hjälp",
-        "Gå med WASD. Samla resurser nära träd, buskar och stenar. Skapa en magisk båge och utforska skogen. Håll dig nära stugan när du behöver vila."
-    );
+function drawBushes(){
+ for(let b of bushes){
+  ctx.fillStyle="#557d43";
+  ctx.beginPath();
+  ctx.arc(b.x,b.y,15,0,Math.PI*2);
+  ctx.fill();
+ }
 }
 
-// ============================
-// KARTA
-// ============================
+function drawCabin(){
+ let x=cabin.x,y=cabin.y;
 
-function toggleMap() {
-    mapOpen=!mapOpen;
+ if(inside){
+  ctx.fillStyle="#795438";
+  ctx.fillRect(x-180,y-150,360,300);
 
-    if(mapOpen) {
-        message(
-            "🗺️ Skogskartan",
-            "Din stuga ligger i mitten av skogen. Utforska området runt omkring och upptäck nya platser."
-        );
-    }
+  ctx.fillStyle="#593c29";
+  ctx.fillRect(x-180,y-150,360,20);
+
+  // Golv
+  for(let i=0;i<8;i++){
+   ctx.strokeStyle="#956b46";
+   ctx.beginPath();
+   ctx.moveTo(x-180,y-130+i*35);
+   ctx.lineTo(x+180,y-130+i*35);
+   ctx.stroke();
+  }
+
+  // Säng
+  ctx.fillStyle="#35271f";
+  ctx.fillRect(x-135,y-100,90,145);
+  ctx.fillStyle="#d0c3a2";
+  ctx.fillRect(x-128,y-90,76,45);
+
+  // Kista
+  ctx.fillStyle="#49301e";
+  ctx.fillRect(x+65,y-80,80,55);
+
+  // Kamin
+  ctx.fillStyle="#403e38";
+  ctx.fillRect(x+70,y+40,65,65);
+  ctx.fillStyle="#ef8c32";
+  ctx.fillRect(x+90,y+72,25,20);
+
+  ctx.fillStyle="white";
+  ctx.font="20px Georgia";
+  ctx.fillText("DIN STUGA",x-55,y+135);
+  return;
+ }
+
+ // Ytterväggar
+ ctx.fillStyle="#815537";
+ ctx.fillRect(x-90,y-65,180,130);
+
+ // Tak
+ ctx.fillStyle="#493124";
+ ctx.beginPath();
+ ctx.moveTo(x-110,y-65);
+ ctx.lineTo(x,y-145);
+ ctx.lineTo(x+110,y-65);
+ ctx.closePath();
+ ctx.fill();
+
+ // Dörr
+ ctx.fillStyle="#37251b";
+ ctx.fillRect(x-22,y+35,44,55);
+
+ ctx.fillStyle="#edbb67";
+ ctx.fillRect(x-68,y-30,30,30);
+ ctx.fillRect(x+38,y-30,30,30);
+
+ ctx.fillStyle="#fff";
+ ctx.font="14px Georgia";
+ ctx.textAlign="center";
+ ctx.fillText("GÅ IN",x,y+105);
 }
 
-// ============================
-// SPELETS HUVUDLOOP
-// ============================
+function drawWorkbench(){
+ if(inside)return;
 
-function draw() {
-    ctx.clearRect(0,0,canvas.width,canvas.height);
+ let x=workbench.x,y=workbench.y;
 
-    ctx.save();
+ ctx.fillStyle="#69472d";
+ ctx.fillRect(x-35,y-12,70,30);
 
-    ctx.translate(-camera.x,-camera.y);
+ ctx.fillStyle="#98704a";
+ ctx.fillRect(x-40,y-20,80,12);
 
-    drawGround();
-    drawBushes();
-    drawRocks();
-    drawTrees();
-    drawCabin();
-    drawAnimals();
-    drawPlayer();
-    drawProjectiles();
-    drawParticles();
-
-    ctx.restore();
-
-    drawFog();
+ ctx.fillStyle="#ddd";
+ ctx.font="20px Arial";
+ ctx.fillText("🔨",x-10,y-27);
 }
 
-function update() {
-    updatePlayer();
-    updateAnimals();
-    updateProjectiles();
-    updateParticles();
-    updateTime();
-    updateHUD();
+function drawAnimals(){
+ for(let a of animals){
+  if(!a.alive)continue;
+
+  ctx.textAlign="center";
+  ctx.font="28px Arial";
+  ctx.fillText(animalTypes[a.type].emoji,a.x,a.y);
+
+  if(a.hp<a.max){
+   ctx.fillStyle="#333";
+   ctx.fillRect(a.x-18,a.y-33,36,5);
+   ctx.fillStyle="#c94d48";
+   ctx.fillRect(a.x-18,a.y-33,36*a.hp/a.max,5);
+  }
+ }
 }
 
-function gameLoop() {
-    update();
-    draw();
+function drawDrops(){
+ for(let d of drops){
+  ctx.font="21px Arial";
+  ctx.textAlign="center";
 
-    requestAnimationFrame(gameLoop);
+  let emoji=d.type==="food"?"🍖":
+   d.type==="feather"?"🪶":"🪵";
+
+  ctx.fillText(emoji,d.x,d.y);
+ }
 }
 
-// ============================
-// STARTA SPELET
-// ============================
+function drawPlayer(){
+ ctx.textAlign="center";
+ ctx.font="30px Arial";
+ ctx.fillText("🧍",player.x,player.y+10);
+}
+
+function drawProjectiles(){
+ for(let p of projectiles){
+  ctx.fillStyle="#fff3a1";
+  ctx.shadowBlur=15;
+  ctx.shadowColor="#fff3a1";
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,5,0,Math.PI*2);
+  ctx.fill();
+  ctx.shadowBlur=0;
+ }
+}
+
+function drawFog(){
+ for(let i=0;i<10;i++){
+  let x=(i*270+tick*.3)%(canvas.width+300)-150;
+  let y=(i*140)%canvas.height;
+
+  let g=ctx.createRadialGradient(x,y,5,x,y,150);
+  g.addColorStop(0,"rgba(220,230,220,.12)");
+  g.addColorStop(1,"rgba(220,230,220,0)");
+
+  ctx.fillStyle=g;
+  ctx.beginPath();
+  ctx.arc(x,y,150,0,Math.PI*2);
+  ctx.fill();
+ }
+}
+
+function drawParticles(){
+ for(let p of particles){
+  ctx.fillStyle="#e9d89a";
+  ctx.fillRect(p.x,p.y,4,4);
+ }
+}
+
+function updateParticles(){
+ for(let i=particles.length-1;i>=0;i--){
+  let p=particles[i];
+  if(p.vx){
+   p.x+=p.vx;
+   p.y+=p.vy;
+  }
+  p.life--;
+  if(p.life<=0)particles.splice(i,1);
+ }
+}
+
+function drawNight(){
+ let h=Math.floor(minutes/60);
+ let darkness=(h>=20||h<5)?.42:(h>=18||h<7)?.2:0;
+
+ if(darkness){
+  ctx.fillStyle="rgba(5,9,29,"+darkness+")";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+ }
+}
+
+// Huvudritning
+function draw(){
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+
+ if(inside){
+  ctx.save();
+  ctx.translate(
+   canvas.width/2-cabin.x,
+   canvas.height/2-cabin.y
+  );
+  drawCabin();
+  ctx.restore();
+  return;
+ }
+
+ camera.x=player.x-canvas.width/2;
+ camera.y=player.y-canvas.height/2;
+
+ ctx.save();
+ ctx.translate(-camera.x,-camera.y);
+
+ drawGround();
+ drawBushes();
+ drawRocks();
+ drawTrees();
+ drawCabin();
+ drawWorkbench();
+ drawDrops();
+ drawAnimals();
+ drawProjectiles();
+ drawPlayer();
+ drawParticles();
+
+ ctx.restore();
+
+ drawFog();
+ drawNight();
+}
+
+function update(){
+ if(!inside)movePlayer();
+
+ updateAnimals();
+ updateProjectiles();
+ updateParticles();
+ updateTime();
+
+ player.health=Math.max(0,Math.min(100,player.health));
+
+ if(player.health<=0){
+  player.health=100;
+  player.energy=50;
+  if(!inside){
+   player.x=cabin.x;
+   player.y=cabin.y+100;
+  }
+  inside=true;
+  message("Du behöver vila","Du har blivit räddad och vaknar tryggt i stugan.");
+ }
+
+ updateHUD();
+ updateInventory();
+}
+
+function loop(){
+ update();
+ draw();
+ requestAnimationFrame(loop);
+}
 
 updateInventory();
+updateHUD();
 
 message(
-    "🌲 Välkommen till Misty Forest",
-    "Du har vaknat i en liten trästuga mitt i en mystisk skog. Utforska naturen, samla material, möt djuren och bygg upp ditt läger. Lycka till!"
+ "🌲 MISTY FOREST",
+ "Du börjar ditt nya liv i skogen med en kniv. Samla trä, tillverka verktyg vid arbetsbänken, leta efter mat och bygg upp ditt överlevnadsläger. Din stuga är din säkra plats!"
 );
 
-gameLoop();
-
+loop();
 </script>
 </body>
 </html>
